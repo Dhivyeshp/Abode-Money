@@ -31,17 +31,27 @@ function pickRandom<T>(items: readonly T[]): T {
   return items[Math.floor(Math.random() * items.length)];
 }
 
+// Picks a random entry not already used in this name, falling back to the
+// full pool only if every entry has been used (small pools, many particles).
+function pickUnusedName(items: readonly string[], used: Set<string>): string {
+  const available = items.filter((item) => !used.has(item));
+  const choice = pickRandom(available.length > 0 ? available : items);
+  used.add(choice);
+  return choice;
+}
+
 function capitalize(word: string): string {
   return word.length === 0 ? word : word.charAt(0).toUpperCase() + word.slice(1);
 }
 
 export function buildName(constraints: NameConstraints): string {
   const pool = NAME_POOLS[constraints.style];
-  const words: string[] = [pickRandom(pool.first)];
+  const usedFirstNames = new Set<string>();
+  const words: string[] = [pickUnusedName(pool.first, usedFirstNames)];
 
   for (const particle of constraints.requiredParticles) {
     words.push(capitalize(particle));
-    words.push(pickRandom(pool.first));
+    words.push(pickUnusedName(pool.first, usedFirstNames));
   }
 
   for (const word of pickRandom(pool.last).split(" ")) {

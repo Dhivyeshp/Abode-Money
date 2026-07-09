@@ -44,4 +44,13 @@ describe("buildName", () => {
       expect(name.length).toBeGreaterThan(0);
     }
   });
+
+  it("never reuses the same given name twice in one generated name", () => {
+    for (let i = 0; i < 100; i++) {
+      const name = buildName({ style: "arabic", requiredParticles: ["al", "ibn"], maxWords: 5 });
+      const words = name.split(" ");
+      const givenNameWords = words.filter((word) => !["Al", "Ibn", "Bin", "El", "Bint"].includes(word));
+      expect(new Set(givenNameWords).size).toBe(givenNameWords.length);
+    }
+  });
 });
